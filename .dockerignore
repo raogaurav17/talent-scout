@@ -1,0 +1,6 @@
+.env
+.git
+tests
+samples
+__pycache__
+*.pdf

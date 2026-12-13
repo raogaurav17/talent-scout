@@ -1,0 +1,10 @@
+[
+  {
+    "question": "What type of engineer or role do you mean (e.g. software, civil, mechanical, data)?",
+    "answer": "Software Engineer"
+  },
+  {
+    "question": "Should I search all of Texas or a specific city (e.g. Houston, Dallas, Austin)?",
+    "answer": "Houston"
+  }
+]
