@@ -220,5 +220,3 @@ Potential improvements, in suggested order:
 3. **Measure quality:** evaluate relevance and extracted skills against a reviewed dataset; calibrate confidence and outlook thresholds against observed outcomes.
 4. **Better freshness and reproducibility:** record retrieval timestamps and support repeatable snapshots of the source data used in a report.
 5. **Operational visibility:** add structured metrics for feed availability, LLM fallbacks, and low-evidence runs.
-
-These are roadmap ideas, not existing capabilities.
