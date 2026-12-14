@@ -1,6 +1,6 @@
-def main():
-    print("Hello from talent-market-scout!")
+"""Compatibility entrypoint for launchers that run ``streamlit run main.py``."""
+from pathlib import Path
+import runpy
 
 
-if __name__ == "__main__":
-    main()
+runpy.run_path(str(Path(__file__).with_name("app.py")))

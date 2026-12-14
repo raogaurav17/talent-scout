@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any, Callable, Literal
 
 from langchain_core.messages import HumanMessage
 
@@ -48,7 +48,8 @@ def get_llm(settings: Settings, model: str | None = None):
     raise ValueError(f"Unsupported LLM_PROVIDER '{settings.llm_provider}' (use anthropic, openai, or nvidia)")
 
 
-def invoke_structured(llms: list, schema, messages: list, *, retries: int = 1, method: str | None = None):
+def invoke_structured(llms: list, schema, messages: list, *, retries: int = 1,
+                      method: Literal["function_calling"] | None = None):
     """Try each model up to retries+1 times; feed validation errors back to the model on retry."""
     last: Exception | None = None
     for idx, llm in enumerate(llms):

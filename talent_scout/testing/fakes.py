@@ -65,7 +65,9 @@ class RuleBasedLLM:
     def __init__(self, overrides: dict | None = None, tool_override=None):
         self.overrides, self.tool_override, self.calls = overrides or {}, tool_override, []
 
-    def with_structured_output(self, schema, **_kwargs):
+    def with_structured_output(self, schema, *, method: str | None = None):
+        if method not in {None, "function_calling"}:
+            raise ValueError(f"unsupported fake structured-output method: {method}")
         return _Structured(self, schema)
 
     def bind_tools(self, tools):
