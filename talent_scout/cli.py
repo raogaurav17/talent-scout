@@ -1,4 +1,4 @@
-"""CLI: run the agent live (real LLM + Adzuna) with an interactive clarification prompt."""
+"""CLI: run the agent live (real LLM + keyless public job feeds) with an interactive clarification prompt."""
 from __future__ import annotations
 
 import argparse

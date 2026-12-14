@@ -30,7 +30,8 @@
 21. *Percentile method?* Linear interpolation (numpy default); tested by hand-computed values. Needs ≥ 3 postings.
 22. *Hourly vs annual?* Values under a per-currency threshold are treated as hourly ×2080 and flagged; plausibility bounds catch the rest. It's a heuristic and I say so.
 23. *Currencies?* One per report; others excluded, never converted.
-24. *Predicted salaries?* Adzuna's model estimates are excluded from stats and from the disclosure %.
+24. *Salary data?* Himalayas structured pay is normalized when currency and pay period are supported. Remotive exposes
+    salary as free text, which the app intentionally excludes from salary statistics.
 25. *How do you avoid double-counting across batches?* Posting ids are unique after dedup and aggregation is keyed by id; tested with >200 postings.
 26. *Skill normalisation?* Alias table → canonical names; a skill must literally appear in the posting (word-boundary regex) or it is dropped.
 

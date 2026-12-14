@@ -12,13 +12,13 @@ from talent_scout.cli import write_outputs
 from talent_scout.config import Settings
 from talent_scout.llm import Deps
 from talent_scout.runner import ScoutRunner
-from talent_scout.testing.fakes import RuleBasedLLM, SyntheticAdzunaClient
+from talent_scout.testing.fakes import RuleBasedLLM, SyntheticJobsClient
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "samples"
 
 
 def run(name, request, kind, answers=None):
-    deps = Deps(llm=RuleBasedLLM(), adzuna=SyntheticAdzunaClient(total=150, kind=kind), settings=Settings(), synthetic=True)
+    deps = Deps(llm=RuleBasedLLM(), jobs=SyntheticJobsClient(total=150, kind=kind), settings=Settings(), synthetic=True)
     runner = ScoutRunner(deps)
     st = runner.start(request)
     transcript = []

@@ -18,8 +18,8 @@ st.set_page_config(page_title="Talent Market Scout", page_icon="📊", layout="w
 def get_runner(demo: bool) -> ScoutRunner:
     """Cached so the in-memory checkpointer survives Streamlit reruns (otherwise the paused thread would vanish)."""
     if demo:
-        from talent_scout.testing.fakes import RuleBasedLLM, SyntheticAdzunaClient
-        return ScoutRunner(Deps(llm=RuleBasedLLM(), adzuna=SyntheticAdzunaClient(total=150, kind="swe"),
+        from talent_scout.testing.fakes import RuleBasedLLM, SyntheticJobsClient
+        return ScoutRunner(Deps(llm=RuleBasedLLM(), jobs=SyntheticJobsClient(total=150, kind="swe"),
                                 settings=Settings(), synthetic=True))
     return ScoutRunner(build_default_deps())
 
@@ -29,8 +29,8 @@ demo = st.sidebar.toggle("Offline demo (SYNTHETIC data)", value=os.getenv("SCOUT
                          help="Uses fake LLM + fake postings. For UI testing only; never real evidence.")
 if demo:
     st.warning("Demo mode: all data is synthetic. Do not use these results as market evidence.")
-elif not (os.getenv("ADZUNA_APP_ID") and (os.getenv("ANTHROPIC_API_KEY") or os.getenv("OPENAI_API_KEY"))):
-    st.error("Missing credentials. Set ADZUNA_APP_ID/ADZUNA_APP_KEY and an LLM key in .env (see .env.example), or enable demo mode.")
+elif not (os.getenv("ANTHROPIC_API_KEY") or os.getenv("OPENAI_API_KEY") or os.getenv("NVIDIA_API_KEY")):
+    st.error("Missing LLM credentials. Set an LLM key in .env (see .env.example), or enable demo mode. Job feeds need no API key.")
     st.stop()
 
 runner = get_runner(demo)
@@ -119,7 +119,11 @@ if ss.thread_id:
         with st.expander("Run notes, assumptions, Q&A"):
             st.markdown(md.split("## Run notes", 1)[-1])
         with st.expander(f'Source evidence ({len(b["sources"])} postings)'):
-            st.dataframe(pd.DataFrame(b["sources"]), hide_index=True)
+            st.dataframe(
+                pd.DataFrame(b["sources"]),
+                column_config={"url": st.column_config.LinkColumn("Job listing", display_text="Open")},
+                hide_index=True,
+            )
         d1, d2 = st.columns(2)
         d1.download_button("Download JSON", json.dumps(b, indent=2), "market_brief.json", "application/json")
         d2.download_button("Download Markdown", md, "market_brief.md", "text/markdown")

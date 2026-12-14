@@ -19,7 +19,6 @@ class ScoutState(TypedDict, total=False):
     # --- planning & retrieval
     search_plan: dict                 # SearchPlan dump (titles, location, days, target); mutated on broaden
     raw_postings: list[dict]          # every posting retrieved so far (pre-dedup), across retries
-    api_total_matches: int            # Adzuna's own (unfiltered) match count; NOT our market size
     retrieved_total: int              # count before dedup
     duplicates_removed: int
     deduped_count: int

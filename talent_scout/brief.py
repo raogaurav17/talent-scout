@@ -41,9 +41,6 @@ def build_facts(stats: MarketStats, *, skill_failure_ratio: float = 0.0) -> list
     n, s, rec = stats.n_relevant, stats.salary, stats.recency
     facts: list[Fact] = []
     demand = f"{n} unique, relevant postings were analysed from {stats.unique_employers} distinct employers."
-    if stats.api_total_matches:
-        demand += (f" Adzuna reported up to {stats.api_total_matches} raw matches for a single query (unfiltered; "
-                   f"our sample is capped and is not the total market).")
     facts.append(Fact(key="demand", text=demand, supporting_postings=n, confidence=confidence_for(n)))
     known = n - rec.unknown
     if known:
@@ -55,19 +52,27 @@ def build_facts(stats: MarketStats, *, skill_failure_ratio: float = 0.0) -> list
         top = ", ".join(f"{e.name} ({e.postings})" for e in stats.top_employers[:5])
         facts.append(Fact(key="employers", supporting_postings=n, confidence=confidence_for(n),
                           text=f"Top hiring employers by posting count: {top}."))
+    has_salary_data = s.n_explicit > 0 or s.n_estimated > 0 or s.n_unsupported > 0
     if s.n_used >= 3 and s.median is not None:
         facts.append(Fact(key="salary", supporting_postings=s.n_used,
                           confidence=confidence_for(s.n_used, downgrade=bool(s.spread_ratio and s.spread_ratio > SPREAD_DOWNGRADE)),
                           text=(f"Across {s.n_used} postings with explicit pay, annualised in {s.currency}, the median is "
                                 f"{_money(s.currency, s.median)} and the middle 50% spans {_money(s.currency, s.p25)} to "
                                 f"{_money(s.currency, s.p75)}.")))
+    elif not has_salary_data:
+        salary_text = ("No relevant postings were available to assess salary." if n == 0 else
+                       "The public feeds provide limited structured salary data; salary bands are unavailable.")
+        facts.append(Fact(key="salary", supporting_postings=n, confidence="Low", text=salary_text))
     else:
         facts.append(Fact(key="salary", supporting_postings=s.n_used, confidence="Low",
                           text=f"Only {s.n_used} postings had usable explicit pay, too few for a reliable salary band."))
-    facts.append(Fact(key="pay_transparency", supporting_postings=n, confidence=confidence_for(n),
-                      text=(f"{s.n_explicit} of {n} postings ({round(s.disclosure_pct)}%) disclose pay explicitly; "
-                            f"{s.n_estimated} carry only an Adzuna estimate and {s.n_missing} show none (both excluded from "
-                            f"salary statistics).")))
+    if has_salary_data:
+        disclosed = s.n_explicit + s.n_unsupported
+        facts.append(Fact(key="pay_transparency", supporting_postings=n, confidence=confidence_for(n),
+                                text=(f"{disclosed} of {n} postings ({round(s.disclosure_pct)}%) disclose salary; "
+                                      f"{s.n_explicit} have usable explicit pay, {s.n_estimated} carry provider-estimated pay, "
+                                      f"{s.n_missing} show none, and {s.n_unsupported} have unstructured pay or unsupported "
+                                      f"currency/pay period. Only usable explicit pay is included in salary statistics.")))
     if stats.skills:
         top = ", ".join(f"{k.skill} ({k.postings}, {round(k.pct_of_analysed)}%)" for k in stats.skills[:6])
         facts.append(Fact(key="skills", supporting_postings=stats.n_analysed,
@@ -177,7 +182,10 @@ def render_markdown(b: MarketBrief) -> str:
             L += ["", f"### {title}"] + [f"- {x}" for x in items]
     if b.sources:
         L += ["", "## Sources", ""]
-        L += [f"- {s.title} ({s.company or 'unknown employer'}): {s.url or 'no url'}" for s in b.sources[:50]]
+        L += [f"- {s.title} ({s.company or 'unknown employer'}) — via "
+              f"[{s.source_name}]({s.url})" if s.url else
+              f"- {s.title} ({s.company or 'unknown employer'}) — via {s.source_name} (no URL)"
+              for s in b.sources[:50]]
         if len(b.sources) > 50:
             L.append(f"- … and {len(b.sources) - 50} more in the JSON report")
     return "\n".join(L) + "\n"

@@ -8,7 +8,7 @@ UNTRUSTED_NOTICE = (
 
 INTAKE_SYSTEM = (
     "You extract structured hiring requirements from a recruiter's request. Do not invent details: leave fields "
-    "empty when not stated. country_code must be an Adzuna country code (in, us, gb, au, ca, de, fr, nl, sg, ...) "
+    "empty when not stated. country_code must be an ISO country code (in, us, gb, au, ca, de, fr, nl, sg, ...) "
     "inferred from the location, or empty if unsure."
 )
 CLARITY_SYSTEM = (
@@ -28,9 +28,10 @@ PLAN_SYSTEM = (
     "(default 100)."
 )
 FETCH_SYSTEM = (
-    "You are a research agent. Use the tool search_adzuna_jobs to retrieve postings "
-    "for the search plan. Issue one tool call per title variant (at most 5 calls), using the plan's location, country, "
-    "date window and pages. Do not answer in prose; just call the tool."
+    "You are a research agent. Use the tool search_keyless_jobs to retrieve postings "
+    "for the search plan from Himalayas and Remotive. These feeds focus on remote jobs. Issue one tool call per "
+    "distinct title variant (at most 5 calls), using the plan's location, country, date window and pages. "
+    "Do not answer in prose; just call the tool."
 )
 BROADEN_SYSTEM = (
     "The search returned too few relevant postings. Suggest up to 3 additional job titles that are close synonyms or "

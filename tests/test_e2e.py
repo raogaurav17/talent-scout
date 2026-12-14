@@ -1,4 +1,4 @@
-from talent_scout.testing.fakes import RuleBasedLLM, SyntheticAdzunaClient
+from talent_scout.testing.fakes import RuleBasedLLM, SyntheticJobsClient
 from talent_scout.schemas import MarketBrief
 
 
@@ -46,7 +46,7 @@ def test_partially_vague_answer_asks_again_but_is_bounded(make_runner):
 
 
 def test_retry_limit_and_disclosure(make_runner):
-    client = SyntheticAdzunaClient(total=4, inject=False)
+    client = SyntheticJobsClient(total=4, inject=False)
     runner, _ = make_runner(client=client)
     st = runner.start("Data Analyst, Bangalore")
     assert st.done
@@ -59,7 +59,7 @@ def test_retry_limit_and_disclosure(make_runner):
 
 
 def test_original_intent_preserved_when_broadening(make_runner):
-    client = SyntheticAdzunaClient(total=4, inject=False)
+    client = SyntheticJobsClient(total=4, inject=False)
     runner, _ = make_runner(client=client)
     st = runner.start("Data Analyst, Bangalore")
     plan = st.values["search_plan"]
@@ -84,24 +84,26 @@ def test_partial_batch_failure_degrades_gracefully(make_runner):
     base = RuleBasedLLM()
 
     def flaky(messages):
-        calls["n"] += 1
-        if calls["n"] <= 2:             # first batch fails after its retry
+        text = "\n".join(str(m.content) for m in messages)
+        if 'id="syn-0"' in text:
+            calls["n"] += 1
+        if 'id="syn-0"' in text and calls["n"] <= 2:
             raise ValueError("malformed json")
-        return base._h_BatchExtraction("\n".join(str(m.content) for m in messages))
+        return base._h_BatchExtraction(text)
 
     llm = RuleBasedLLM(overrides={__import__("talent_scout.schemas", fromlist=["x"]).BatchExtraction: flaky})
     runner, _ = make_runner(total=200, llm=llm, batch_size=30)
     st = runner.start("Data Analyst, Bangalore")
     assert st.done
-    assert any(r["status"] == "failed" for r in st.values["batch_results"])
+    assert any(r["status"] == "fallback" for r in st.values["batch_results"])
     brief = MarketBrief(**st.values["brief"])
-    assert brief.run_notes.postings_analysed < brief.run_notes.postings_relevant
-    assert any("batch" in w.lower() and "failed" in w.lower() for w in brief.run_notes.warnings)
+    assert brief.run_notes.postings_analysed == brief.run_notes.postings_relevant
+    assert any("deterministic skill dictionary" in w for w in brief.run_notes.warnings)
 
 
-def test_auth_failure_produces_degraded_brief_not_crash(make_runner):
-    from talent_scout.adzuna import AdzunaAuthError
-    client = SyntheticAdzunaClient(fail=AdzunaAuthError("bad creds"))
+def test_feed_failure_produces_degraded_brief_not_crash(make_runner):
+    from talent_scout.public_jobs import PublicJobsAPIError
+    client = SyntheticJobsClient(fail=PublicJobsAPIError("feeds unavailable"))
     runner, _ = make_runner(client=client)
     st = runner.start("Data Analyst, Bangalore")
     assert st.done

@@ -2,11 +2,12 @@ import pytest
 from pydantic import ValidationError
 
 from talent_scout import nodes as N
-from talent_scout.brief import (Fact, compute_outlook, confidence_for, numbers_grounded, assemble_brief, build_facts)
+from talent_scout.brief import (Fact, compute_outlook, confidence_for, numbers_grounded, assemble_brief, build_facts,
+                                render_markdown)
 from talent_scout.config import Settings
 from talent_scout.llm import Deps, StructuredOutputError, invoke_structured
 from talent_scout.schemas import (BriefNarrative, ClarityAssessment, HiringRequirements, InsightText, MarketStats,
-                                  RunNotes, SalaryStats, SearchPlan, MarketBrief, RecencyStats, SkillStat)
+                                  RunNotes, SalaryStats, SearchPlan, MarketBrief, RecencyStats, SkillStat, SourceRef)
 from talent_scout.testing.fakes import RuleBasedLLM
 
 
@@ -20,6 +21,12 @@ def test_number_guard_rejects_invented_statistics():
     assert numbers_grounded("The median is INR 3340000 from 28 postings.", facts)
     assert not numbers_grounded("Median salary is 4,100,000.", facts)
     assert numbers_grounded("Top 3 skills", facts)
+
+
+def test_keyless_feed_brief_discloses_limited_structured_salary_data():
+    facts = build_facts(MarketStats(n_relevant=5, salary=SalaryStats(n_missing=5)))
+    assert "limited structured salary data" in next(f.text for f in facts if f.key == "salary")
+    assert not any(f.key == "pay_transparency" for f in facts)
 
 
 def _stats(n=40, employers=20, within30=40, skills=3):
@@ -46,10 +53,14 @@ def test_llm_summary_with_invented_numbers_falls_back_to_template():
                           insight_texts=[InsightText(fact_key="salary", text="Pay is USD 123,456.")])
     notes = RunNotes()
     b = assemble_brief(request="r", requirements=HiringRequirements(role="Data Analyst", location="X"), stats=stats,
-                       facts=facts, narrative=narr, run_notes=notes, sources=[], candidate_titles=["Data Analyst"])
+                       facts=facts, narrative=narr, run_notes=notes,
+                       sources=[SourceRef(posting_id="1", title="Data Analyst", company="Acme",
+                                          url="https://himalayas.app/jobs/1", source_name="Himalayas")],
+                       candidate_titles=["Data Analyst"])
     assert "999" not in b.summary and b.recommendations.job_title == "Data Analyst"
     assert "123,456" not in next(i.text for i in b.insights if i.fact_key == "salary")
     assert any("rejected" in w for w in notes.warnings)
+    assert "via [Himalayas]" in render_markdown(b) and "https://himalayas.app/jobs/1" in render_markdown(b)
     MarketBrief.model_validate(b.model_dump())                      # schema round-trips
 
 
@@ -76,7 +87,7 @@ def test_invoke_structured_retries_then_uses_fallback_then_raises():
 
 
 def _deps(**s):
-    return Deps(llm=RuleBasedLLM(), adzuna=None, settings=Settings(**s))
+    return Deps(llm=RuleBasedLLM(), jobs=None, settings=Settings(**s))
 
 
 def test_clarity_routing_decisions():
@@ -99,8 +110,23 @@ def test_assess_clarity_flags_ambiguity_and_caps_rounds():
 def test_missing_fields_force_a_question_even_if_llm_says_clear():
     llm = RuleBasedLLM(overrides={ClarityAssessment: lambda m: ClarityAssessment(is_clear=True)})
     st = {"request": "hiring", "requirements": HiringRequirements().model_dump(), "clarifications": []}
-    out = N.assess_clarity(st, Deps(llm=llm, adzuna=None, settings=Settings()))
+    out = N.assess_clarity(st, Deps(llm=llm, jobs=None, settings=Settings()))
     assert not out["clarity"]["is_clear"] and len(out["clarity"]["questions"]) == 2
+
+
+def test_clarification_fallback_uses_answers_without_a_working_llm():
+    req = HiringRequirements(role="Data Enginner delhi")
+    merged = N._fallback_refine_requirements(
+        req, ["Which city, state or country should I search in?"], ["delhi"], "Data Enginner delhi")
+    assert merged.role == "Data Enginner"
+    assert merged.location == "delhi" and merged.country_code == "in"
+
+
+def test_fetch_skips_when_location_is_still_missing():
+    plan = SearchPlan(title_variants=["Data Engineer"], location="", country_code="in").model_dump()
+    deps = Deps(llm=RuleBasedLLM(), jobs=None, settings=Settings())
+    result = N.fetch_postings({"search_plan": plan, "raw_postings": []}, deps)
+    assert result["fatal_error"] and "no location" in result["fatal_error"].lower()
 
 
 def test_evidence_routing_respects_retry_cap():

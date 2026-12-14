@@ -1,7 +1,8 @@
 # Talent Market Scout
 
 A human-in-the-loop **LangGraph** agent that turns a hiring request ("Data Analyst, Bangalore") into an evidence-backed
-talent-market brief built from real Adzuna job postings: demand, pay, skills, a hiring outlook, confidence tags and sources.
+talent-market brief using keyless public feeds from Himalayas and Remotive: observed demand, skills, a hiring outlook,
+confidence tags and source links.
 
 > **Honesty note.** Job postings are *observed employer demand*, not candidate supply. The hiring outlook is an
 > evidence-limited heuristic and does **not** measure talent scarcity or time-to-hire. The posting sample is capped and is
@@ -17,8 +18,8 @@ flowchart TD
     C --> A
     A -- clear / assumptions set --> P[search_planner<br/>LLM: SearchPlan]
     P --> AP[approve_plan<br/>optional 2nd interrupt]
-    AP --> F[fetch_postings<br/>LLM bound to @tool search_adzuna_jobs]
-    F -- auth failure --> B
+    AP --> F[fetch_postings<br/>LLM bound to @tool search_keyless_jobs]
+    F -- both feeds unavailable --> B
     F --> D[dedupe_filter<br/>dedup in code · relevance by LLM]
     D --> E{evidence_check}
     E -- too few & retries < 2 --> BR[broaden_search]
@@ -33,7 +34,7 @@ flowchart TD
 | Layer | Files | Rule |
 |---|---|---|
 | Orchestration | `graph.py`, `nodes.py`, `state.py` | Routing decisions live in the graph (conditional edges), nodes stay thin |
-| External I/O | `adzuna.py` | httpx client, pagination, timeouts, 429 `Retry-After`, exponential backoff, response validation |
+| External I/O | `public_jobs.py` | Himalayas search, cached Remotive feed, pagination, timeouts, rate-limit handling, validation |
 | Business logic | `analysis.py`, `brief.py` | **All numbers come from here**: salary normalisation, percentiles, dedup, skill counts, confidence, outlook |
 | LLM | `llm.py`, `prompts.py`, `schemas.py` | LLM does semantic work only (extraction, relevance, phrasing) via Pydantic structured output |
 
@@ -60,8 +61,11 @@ approve or edit the search plan.
 - Recommended title must be one of the observed titles; confidence tags and outlook label are computed in code.
 - Posting text is HTML-stripped, truncated, wrapped in `<posting>` tags, declared untrusted in the system prompt, scanned
   for instruction-like phrases (flagged in the brief), and the LLM can only emit schema-validated structures. Tool args are
-  validated (country whitelist, page caps).
-- Secrets: env vars only; `AdzunaClient.__repr__` is redacted; logs redact keys; `.env` is git-ignored.
+  validated (page caps).
+- The keyless feeds focus on remote roles. Their location data describes candidate eligibility, not local office demand;
+  results do not represent the full on-site or hybrid market.
+- Source credit and original listing links are included in the report. Remotive's full feed is cached in memory for six
+  hours to avoid unnecessary requests.
 
 ### Confidence thresholds (set and justified)
 | Tag | Rule | Why |
@@ -78,21 +82,21 @@ postings the label defaults to Competitive with an explicit "low-confidence, not
 judgement calls, documented in `brief.py`, and are **not** validated against hiring outcomes.
 
 ### Salary handling
-Explicit pay only; Adzuna-*predicted* salaries are excluded and counted separately. Hourly-looking values are annualised
-×2080 and flagged; values outside plausibility bounds, min > max, or ≤ 0 are "inconsistent" and excluded. One currency per
-report (the requested one, else the most common); other currencies are excluded, **never converted** (no invented FX).
-Bands need ≥ 3 postings.
+Himalayas structured pay is normalized and annualized when currency and pay period are supported. Remotive salary text is
+not parsed, so its pay is excluded from salary statistics.
 
 ## Setup
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env     # fill ADZUNA_APP_ID/KEY (free: developer.adzuna.com) and NVIDIA_API_KEY (or ANTHROPIC_API_KEY / OPENAI_API_KEY)
+cp .env.example .env     # set an LLM key; the public job feeds need no API key
 ```
-Required env vars: `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `LLM_PROVIDER` (`anthropic`|`openai`|`nvidia`), `LLM_MODEL`, and the provider key.
+Required env vars: `LLM_PROVIDER` (`anthropic`|`openai`|`nvidia`), `LLM_MODEL`, and the selected LLM provider key.
 Optional: `LLM_FALLBACK_MODEL` (tried if the primary returns malformed output), `SCOUT_BATCH_SIZE`, `SCOUT_MIN_RELEVANT`,
 `SCOUT_REQUIRE_PLAN_APPROVAL`, `SCOUT_MAX_CLARIFICATION_ROUNDS`, `SCOUT_LOG_LEVEL`, `NVIDIA_API_BASE` (for custom NVIDIA API endpoint).
 Verify `LLM_MODEL` is a model your key can use.
+Job data comes from the [Himalayas public API](https://himalayas.app/docs/remote-jobs-api) and [Remotive public API](https://github.com/remotive-com/remote-jobs-api); no job-feed credentials are required.
+The NVIDIA default is `nvidia/nemotron-3-ultra-550b-a55b`; the app uses function calling for structured outputs because this endpoint does not support JSON-schema structured output. See [NVIDIA's model API reference](https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/apireference).
 
 ## Run
 ```bash
@@ -105,14 +109,14 @@ docker build -t talent-scout . && docker run --env-file .env -p 8501:8501 talent
 ## Tests
 ```bash
 pytest -q                 # mocked + unit tests, no network, no paid calls
-ADZUNA_APP_ID=... ADZUNA_APP_KEY=... NVIDIA_API_KEY=... pytest tests/test_real_integration.py   # real APIs, auto-skipped otherwise
+SCOUT_RUN_REAL_API_TESTS=1 NVIDIA_API_KEY=... pytest tests/test_real_integration.py   # live APIs; opt-in
 ```
-`RuleBasedLLM` / `SyntheticAdzunaClient` (`talent_scout/testing/fakes.py`) are injected through `Deps`; they make the *graph
+`RuleBasedLLM` / `SyntheticJobsClient` (`talent_scout/testing/fakes.py`) are injected through `Deps`; they make the *graph
 and statistics* testable but say nothing about real-LLM quality.
 
 ## Samples
 `samples/synthetic_*`: generated through the real graph with synthetic fixtures (labelled SYNTHETIC; **not market evidence**).
-**Real samples (`Data Analyst, Bangalore` and `Engineer, Texas`) must be generated with your own keys**; see Run above.
+**Real samples (`Data Analyst, Bangalore` and `Engineer, Texas`) must be generated with your own LLM/API access**; see Run above.
 Commit them under `samples/` before submitting.
 
 ## Deployment
@@ -120,10 +124,9 @@ Any container host (Streamlit Community Cloud, Render, Fly.io, Cloud Run): build
 `InMemorySaver` is per-process: run **one** instance (or swap in `langgraph-checkpoint-postgres`/sqlite) if you scale out.
 
 ## Known limitations
-- Adzuna descriptions are often truncated → skill counts under-count; coverage varies by country/role.
+- Himalayas and Remotive provide partial, remote-focused feeds; coverage varies by role, candidate location, and employer.
 - Relevance is LLM-judged from titles + employer + location only; seniority/work-arrangement are soft signals.
-- Salary statistics use each posting's range midpoint (annualised); percentiles are across postings, not across people.
-- No FX conversion; mixed-currency markets report the dominant currency only.
-- Outlook thresholds are heuristic; posting counts ≠ market size; Adzuna's `count` is unfiltered.
+- Himalayas structured pay can be used when its currency and pay period are supported; Remotive free-text pay is omitted.
+- Outlook thresholds are heuristic; posting counts ≠ market size.
 - `InMemorySaver` loses paused threads on restart.
-- Not yet validated against the live Adzuna/LLM APIs in the build environment (no credentials/network to Adzuna there).
+- Live job-feed calls require network access; tests use mocked responses unless `SCOUT_RUN_REAL_API_TESTS=1`.

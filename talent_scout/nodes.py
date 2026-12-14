@@ -1,4 +1,4 @@
-"""LangGraph node functions. Orchestration only: heavy logic lives in analysis.py / brief.py / adzuna.py."""
+"""LangGraph node functions. Orchestration only: heavy logic lives in analysis.py / brief.py / public_jobs.py."""
 from __future__ import annotations
 
 import math
@@ -8,11 +8,11 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import Send, interrupt
 
 from . import prompts as P
-from .adzuna import SUPPORTED_COUNTRIES, AdzunaAuthError, make_adzuna_tool
-from .analysis import compute_market_stats, dedupe_postings, normalize_skill, skill_in_text
+from .analysis import ALIASES, compute_market_stats, dedupe_postings, normalize_skill, skill_in_text
 from .brief import assemble_brief, build_facts, compute_outlook
 from .llm import Deps, StructuredOutputError
 from .logging_setup import log_event
+from .public_jobs import MAX_PAGES, PublicJobsAPIError, make_public_jobs_tool
 from .schemas import (QA, BatchExtraction, BriefNarrative, ClarityAssessment, HiringRequirements, JobPosting, MarketStats,
                       RelevanceResult, RunNotes, SearchPlan, SourceRef, TitleSuggestions)
 
@@ -46,7 +46,7 @@ def intake(state, deps: Deps):
     except StructuredOutputError as e:
         req = HiringRequirements(role=text[:80], location="")
         warns = [f"Could not parse the request automatically ({e}); asking the user for details."]
-    if req.country_code not in SUPPORTED_COUNTRIES:
+    if not re.fullmatch(r"[a-z]{2}", req.country_code):
         req.country_code = infer_country(req.location)
     log_event("intake", role=req.role, location=req.location)
     return {"requirements": req.model_dump(), "warnings": warns, "clarifications": [], "clarification_rounds": 0,
@@ -102,6 +102,34 @@ def _normalize_answers(qs: list[str], ans) -> list[str]:
     return (vals + [""] * len(qs))[: len(qs)]
 
 
+def _fallback_refine_requirements(req: HiringRequirements, questions: list[str], answers: list[str],
+                                  original_request: str) -> HiringRequirements:
+    for question, answer in zip(questions, answers):
+        answer = answer.strip()
+        if not answer or is_vague(answer):
+            continue
+        q = question.lower()
+        asks_location = any(term in q for term in ("location", "city", "state", "country", "where"))
+        asks_role = any(term in q for term in ("role", "position", "job title", "type of", "kind of"))
+        if asks_location and not asks_role:
+            req.location = answer
+        elif asks_role and not asks_location:
+            req.role = answer
+        else:
+            parts = re.split(r"\s+(?:in|at)\s+|,\s*", answer, maxsplit=1, flags=re.I)
+            if len(parts) == 2:
+                req.role, req.location = parts[0].strip(), parts[1].strip()
+            elif not req.location:
+                req.location = answer
+            elif not req.role:
+                req.role = answer
+    if req.role.strip() == original_request.strip() and req.location:
+        req.role = re.sub(rf"(?:,\s*|\s+in\s+|\s+){re.escape(req.location)}\s*$", "", req.role,
+                          flags=re.I).strip()
+    req.country_code = infer_country(req.location) or req.country_code
+    return req
+
+
 def clarify(state, deps: Deps):
     qs = state["clarity"]["questions"][:3]
     rounds = state.get("clarification_rounds", 0)
@@ -120,10 +148,11 @@ def clarify(state, deps: Deps):
         req = deps.structured(HiringRequirements, [SystemMessage(P.REFINE_SYSTEM), HumanMessage(
             f"Original request: {state['request']}\nCurrent requirements: {req.model_dump_json()}\n"
             f"Clarifying answers:\n{qa_text}")])
-        if req.country_code not in SUPPORTED_COUNTRIES:
+        if not re.fullmatch(r"[a-z]{2}", req.country_code):
             req.country_code = infer_country(req.location) or HiringRequirements(**state["requirements"]).country_code
     except StructuredOutputError:
-        warns.append("Could not merge clarifying answers automatically; kept original requirements.")
+        req = _fallback_refine_requirements(req, qs, answers, state["request"])
+        warns.append("Could not merge clarifying answers with the model; applied answers using the question fields.")
     out = {"requirements": req.model_dump(), "clarifications": history, "clarification_rounds": rounds + 1,
            "force_proceed": vague, "warnings": warns}
     if vague:
@@ -142,9 +171,8 @@ def search_planner(state, deps: Deps):
         plan = SearchPlan(title_variants=[req.role or state["request"][:60]], location=req.location,
                           country_code=req.country_code or "us")
         warns.append("Search plan generation failed validation; used a minimal plan from the requirements.")
-    cc = next((c for c in (req.country_code, plan.country_code.lower()) if c in SUPPORTED_COUNTRIES), "")
-    if not cc:
-        cc = "us"
+    cc = next((c.lower() for c in (req.country_code, plan.country_code) if re.fullmatch(r"[a-z]{2}", c or "")), "us")
+    if not req.country_code and not plan.country_code:
         assumptions.append("Country could not be determined; defaulted to the United States.")
     titles = list(plan.title_variants)
     if req.role and req.role.lower() not in {t.lower() for t in titles}:
@@ -172,13 +200,21 @@ def approve_plan(state, deps: Deps):
 # ---------------------------------------------------------------- 5. tool calling
 def fetch_postings(state, deps: Deps):
     plan = SearchPlan(**state["search_plan"])
+    if not plan.location.strip():
+        message = "Skipped job search because no location was provided; restart with a city, region, or country."
+        return {"fatal_error": message, "errors": [message], "warnings": [message]}
     s = deps.settings
-    tool = make_adzuna_tool(deps.adzuna)
-    pages = max(1, min(s.max_pages_per_call, math.ceil(plan.target_postings / (50 * len(plan.title_variants))) + 1))
+    tool = make_public_jobs_tool(deps.jobs)
+    pages = max(1, min(s.max_pages_per_call, MAX_PAGES,
+                       math.ceil(plan.target_postings / (20 * len(plan.title_variants))) + 1))
     lines = [f"LOCATION: {plan.location}", f"COUNTRY: {plan.country_code}", f"MAX_DAYS_OLD: {plan.max_days_old}",
-             f"TARGET_POSTINGS: {plan.target_postings}", f"MAX_PAGES: {pages}",
-             f"DISTANCE_KM: {plan.distance_km or 'none'}"] + [f"TITLE_VARIANT: {t}" for t in plan.title_variants]
-    warns: list[str] = []
+             f"TARGET_POSTINGS: {plan.target_postings}", f"MAX_PAGES: {pages}"] + [
+                 f"TITLE_VARIANT: {t}" for t in plan.title_variants]
+    warns: list[str] = [
+        "Himalayas and Remotive cover remote jobs only; location filters indicate candidate eligibility, not local office demand."
+    ]
+    if plan.distance_km:
+        warns.append("The keyless public feeds have no distance/radius filter.")
     calls = []
     try:
         ai = deps.llm.bind_tools([tool]).invoke([SystemMessage(P.FETCH_SYSTEM), HumanMessage("\n".join(lines))])
@@ -188,21 +224,26 @@ def fetch_postings(state, deps: Deps):
     if not calls:
         warns.append("Model made no usable tool call; fell back to calling the tool directly from the search plan.")
         calls = [{"name": tool.name, "args": {"what": t, "where": plan.location, "country": plan.country_code,
-                                              "max_days_old": plan.max_days_old, "max_pages": pages,
-                                              "distance_km": plan.distance_km}} for t in plan.title_variants]
-    new, totals, fatal = [], [], ""
+                                              "max_days_old": plan.max_days_old, "max_pages": pages}}
+                 for t in plan.title_variants]
+    new, fatal = [], ""
+    seen_queries = set()
     for call in calls[: s.max_tool_calls_per_round]:
         if call.get("name") != tool.name:
             warns.append(f"Ignored call to unknown tool '{call.get('name')}'.")
             continue
         args = {k: v for k, v in dict(call.get("args", {})).items() if v is not None}
-        if str(args.get("country", "")).lower() not in SUPPORTED_COUNTRIES:
-            args["country"] = plan.country_code
-        args["max_pages"] = min(int(args.get("max_pages", 1) or 1), s.max_pages_per_call)
+        args["country"] = plan.country_code
+        args["max_pages"] = min(int(args.get("max_pages", 1) or 1), s.max_pages_per_call, MAX_PAGES)
         args.setdefault("where", plan.location)
+        query_key = (str(args.get("what", "")).lower(),
+                     str(args["where"]).lower(), plan.max_days_old, args["max_pages"])
+        if query_key in seen_queries:
+            continue
+        seen_queries.add(query_key)
         try:
             out = tool.invoke(args)
-        except AdzunaAuthError as e:
+        except PublicJobsAPIError as e:
             fatal = str(e)
             break
         except Exception as e:
@@ -212,16 +253,12 @@ def fetch_postings(state, deps: Deps):
         warns += out["notes"]
         if out["skipped_malformed"]:
             warns.append(f"Skipped {out['skipped_malformed']} malformed posting(s) from '{args.get('what')}'.")
-        if out["total_matches"] is not None:
-            totals.append(out["total_matches"])
-    log_event("fetch", calls=len(calls), new=len(new), fatal=bool(fatal))
+    log_event("fetch", calls=len(seen_queries), new=len(new), fatal=bool(fatal))
     res = {"raw_postings": list(state.get("raw_postings", [])) + new, "retrieved_total": len(state.get("raw_postings", [])) + len(new),
            "warnings": warns}
-    if totals:
-        res["api_total_matches"] = max(totals)  # largest single-query count; unfiltered and not our market size
     if fatal:
         res["fatal_error"] = fatal
-        res["errors"] = [f"Jobs API unavailable: {fatal}"]
+        res["errors"] = [f"Keyless jobs APIs unavailable: {fatal}"]
     return res
 
 
@@ -313,8 +350,8 @@ def broaden_search(state, deps: Deps):
         plan = plan.model_copy(update={"max_days_old": days, "title_variants": titles[:6]})
         note = f"Broadening 1/2: date window widened to {days} days; related titles added."
     else:
-        plan = plan.model_copy(update={"max_days_old": 365, "distance_km": max(50, (plan.distance_km or 25) * 2)})
-        note = "Broadening 2/2: date window widened to 365 days and search radius to at least 50 km."
+        plan = plan.model_copy(update={"max_days_old": 365})
+        note = "Broadening 2/2: date window widened to 365 days."
     log_event("broaden", retry=retry)
     return {"retry_count": retry, "search_plan": plan.model_dump(), "assumptions": [note]}
 
@@ -327,9 +364,17 @@ def analyze_batch(payload, deps: Deps):
         out = deps.structured(BatchExtraction, [SystemMessage(P.EXTRACT_SYSTEM), HumanMessage(
             f"Role context: {payload.get('role', '')}\n\n" + "\n".join(P.posting_block(p) for p in posts))])
     except StructuredOutputError as e:
-        return {"batch_results": [{"batch_id": bid, "status": "failed", "items": [], "posting_ids": list(by),
-                                   "error": str(e)[:200]}],
-                "warnings": [f"Analysis batch {bid} failed ({len(posts)} postings skipped for skill extraction)."]}
+        items = []
+        for posting_id, posting in by.items():
+            text = f"{posting['title']} {posting['description']}"
+            skills = [skill for skill in ALIASES if skill_in_text(skill, text)]
+            items.append({"posting_id": posting_id, "skills": skills})
+        return {
+            "batch_results": [{"batch_id": bid, "status": "fallback", "items": items,
+                               "posting_ids": list(by), "error": str(e)[:200]}],
+            "warnings": [f"Analysis batch {bid}: model extraction failed; used a deterministic skill dictionary. "
+                         "Skills outside the dictionary may be missed."],
+        }
     items, rejected = {}, 0
     for it in out.items:
         p = by.get(it.posting_id)
@@ -352,17 +397,18 @@ def aggregate_results(state, deps: Deps):
     postings = [JobPosting(**d) for d in state.get("postings", [])]
     extractions: dict[str, list[str]] = {}
     for r in state.get("batch_results", []):
-        if r["status"] == "ok":
+        if r["status"] in {"ok", "fallback"}:
             for it in r["items"]:
                 extractions[it["posting_id"]] = it["skills"]  # keyed by id: re-merging can never double count
-    stats = compute_market_stats(postings, extractions, now=deps.now(), preferred_currency=req.currency,
-                                 api_total=state.get("api_total_matches"))
+    stats = compute_market_stats(postings, extractions, now=deps.now(), preferred_currency=req.currency)
     warns = []
     sal = stats.salary
     if req.currency and sal.currency and req.currency != sal.currency:
         warns.append(f"Requested currency {req.currency} has no usable pay data; reported in {sal.currency} (no FX conversion).")
     if sal.n_other_currency:
         warns.append(f"{sal.n_other_currency} salaried posting(s) in another currency were excluded from salary statistics.")
+    if sal.n_unsupported:
+        warns.append(f"{sal.n_unsupported} posting(s) had unstructured pay or an unsupported currency/pay period.")
     if sal.n_inconsistent:
         warns.append(f"{sal.n_inconsistent} posting(s) had inconsistent salary values and were excluded.")
     if sal.n_hourly_converted:
@@ -374,9 +420,9 @@ def aggregate_results(state, deps: Deps):
 LIMITATIONS = [
     "Postings are observed employer demand, not candidate supply; the hiring outlook is an evidence-limited heuristic "
     "and does not measure talent scarcity or time-to-hire.",
-    "The analysed postings are a capped sample from Adzuna, not the total number of jobs in the market.",
-    "Adzuna descriptions are often truncated snippets, so skill counts are likely under-counts.",
-    "Salary statistics use only employer-disclosed pay in a single currency (no FX conversion), annualised.",
+    "The analysed postings are a capped sample from Himalayas and Remotive, not the total number of jobs in the market.",
+    "Both keyless feeds focus on remote roles; they do not represent the full local or on-site job market.",
+    "The feeds cover only their own listings and do not represent every job board or employer.",
 ]
 
 
@@ -399,6 +445,8 @@ def generate_brief(state, deps: Deps):
     postings = [JobPosting(**d) for d in state.get("postings", [])]
     warnings = list(dict.fromkeys(state.get("warnings", []) + state.get("errors", [])))
     limitations = list(LIMITATIONS)
+    if deps.synthetic:
+        limitations[-1] = "Synthetic fixtures contain illustrative salary values; they are not real market data."
     if state.get("fatal_error"):
         limitations.insert(0, "The jobs API was unavailable, so this brief contains NO market evidence.")
     elif stats.n_relevant < deps.settings.min_relevant:
@@ -410,8 +458,10 @@ def generate_brief(state, deps: Deps):
         postings_relevant=stats.n_relevant, postings_analysed=stats.n_analysed,
         broaden_retries_used=state.get("retry_count", 0), assumptions=list(dict.fromkeys(state.get("assumptions", []))),
         warnings=warnings, limitations=limitations, synthetic_data=deps.synthetic,
-        data_source="SYNTHETIC test fixtures (not real postings)" if deps.synthetic else "Adzuna Jobs API")
-    sources = [SourceRef(posting_id=p.id, title=p.title, company=p.company, url=p.url) for p in postings]
+        data_source="SYNTHETIC test fixtures (not real postings)" if deps.synthetic
+        else "Himalayas and Remotive keyless public job APIs")
+    sources = [SourceRef(posting_id=p.id, title=p.title, company=p.company, url=p.url, source_name=p.source_name)
+               for p in postings]
     from .brief import render_markdown
     brief = assemble_brief(request=state["request"], requirements=req, stats=stats, facts=facts, narrative=narrative,
                            run_notes=notes, sources=sources, candidate_titles=cands)

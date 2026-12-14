@@ -35,7 +35,7 @@ def clean_text(text: str | None, limit: int = MAX_DESC_CHARS) -> str:
 class HiringRequirements(BaseModel):
     role: str = Field("", description="Job title/role as the user stated it; empty if missing")
     location: str = Field("", description="City, state or country as stated; empty if missing")
-    country_code: str = Field("", description="Adzuna country code (in, us, gb, au, ca, de, fr, ...) or empty if unknown")
+    country_code: str = Field("", description="ISO country code (in, us, gb, au, ca, de, fr, ...) or empty if unknown")
     seniority: str | None = Field(None, description="junior/mid/senior/lead etc. if stated")
     work_arrangement: WorkArrangement = "any"
     currency: str | None = Field(None, description="ISO 4217 currency code if the user asked for one")
@@ -126,40 +126,14 @@ class JobPosting(BaseModel):
     created: datetime | None = None
     salary_min: float | None = None
     salary_max: float | None = None
+    salary_text: str | None = None
+    salary_currency: str | None = None
+    salary_period: str | None = None
     salary_is_predicted: bool = False
     contract_time: str | None = None
     country_code: str = ""
+    source_name: str = "Unknown"
     injection_flag: bool = False
-
-    @classmethod
-    def from_adzuna(cls, raw: dict, country: str) -> "JobPosting":
-        if not isinstance(raw, dict) or not raw.get("id") or not raw.get("title"):
-            raise ValueError("posting missing id/title")
-        created = None
-        if raw.get("created"):
-            try:
-                created = datetime.fromisoformat(str(raw["created"]).replace("Z", "+00:00"))
-            except ValueError:
-                created = None
-
-        def num(x):
-            try:
-                v = float(x)
-                return v if v == v else None
-            except (TypeError, ValueError):
-                return None
-
-        desc = raw.get("description") or ""
-        return cls(
-            id=str(raw["id"]), title=clean_text(raw["title"], 200),
-            company=clean_text((raw.get("company") or {}).get("display_name"), 120) or None,
-            location=clean_text((raw.get("location") or {}).get("display_name"), 120) or None,
-            description=clean_text(desc), url=raw.get("redirect_url"), created=created,
-            salary_min=num(raw.get("salary_min")), salary_max=num(raw.get("salary_max")),
-            salary_is_predicted=str(raw.get("salary_is_predicted", "0")) == "1",
-            contract_time=raw.get("contract_time"), country_code=country.lower(),
-            injection_flag=bool(INJECTION_RE.search(f"{raw.get('title','')} {desc}")),
-        )
 
 
 # ---------------------------------------------------------------- statistics (all computed in code)
@@ -171,12 +145,13 @@ class SalaryStats(BaseModel):
     median: float | None = None
     p75: float | None = None
     n_explicit: int = 0            # explicit, valid, any currency
-    n_estimated: int = 0           # Adzuna-predicted, excluded from stats
+    n_estimated: int = 0           # provider-estimated, excluded from stats
     n_missing: int = 0
+    n_unsupported: int = 0
     n_inconsistent: int = 0
     n_other_currency: int = 0
     n_hourly_converted: int = 0
-    disclosure_pct: float = 0.0    # explicit / relevant postings
+    disclosure_pct: float = 0.0    # explicit or disclosed-but-unsupported / relevant postings
     spread_ratio: float | None = None
 
 
@@ -204,7 +179,6 @@ class MarketStats(BaseModel):
     n_relevant: int = 0
     n_analysed: int = 0
     unique_employers: int = 0
-    api_total_matches: int | None = None
     recency: RecencyStats = Field(default_factory=RecencyStats)
     top_employers: list[EmployerStat] = Field(default_factory=list)
     salary: SalaryStats = Field(default_factory=SalaryStats)
@@ -259,7 +233,7 @@ class RunNotes(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
-    data_source: str = "Adzuna Jobs API"
+    data_source: str = "Himalayas and Remotive public job APIs"
     synthetic_data: bool = False
 
 
@@ -268,6 +242,7 @@ class SourceRef(BaseModel):
     title: str
     company: str | None = None
     url: str | None = None
+    source_name: str = "Unknown"
 
 
 class MarketBrief(BaseModel):

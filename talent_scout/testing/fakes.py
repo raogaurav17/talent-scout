@@ -1,7 +1,7 @@
 """TEST/DEMO DOUBLES ONLY. Nothing produced with these is real market evidence.
 
 - RuleBasedLLM: deterministic stand-in for a chat model (supports with_structured_output / bind_tools).
-- SyntheticAdzunaClient: generates clearly synthetic postings (ids start with 'syn-', companies 'SyntheticCo ...').
+- SyntheticJobsClient: generates clearly synthetic postings (ids start with 'syn-', companies 'SyntheticCo ...').
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 from langchain_core.messages import AIMessage
 
-from ..adzuna import AdzunaRateLimitError, SearchResult
+from ..public_jobs import SearchResult
 from ..analysis import ALIASES, skill_in_text
 from ..schemas import (BatchExtraction, BriefNarrative, ClarityAssessment, HiringRequirements, InsightText, JobPosting,
                        PostingExtraction, RelevanceResult, SearchPlan, TitleSuggestions)
@@ -54,11 +54,9 @@ class _Tools:
             return self.llm.tool_override(messages)
         t = _text(messages)
         get = lambda k: re.search(rf"{k}: (.*)", t).group(1).strip()
-        dist = get("DISTANCE_KM")
-        calls = [{"name": "search_adzuna_jobs", "id": f"call_{i}", "type": "tool_call",
+        calls = [{"name": "search_keyless_jobs", "id": f"call_{i}", "type": "tool_call",
                   "args": {"what": v, "where": get("LOCATION"), "country": get("COUNTRY"),
-                           "max_days_old": int(get("MAX_DAYS_OLD")), "max_pages": int(get("MAX_PAGES")),
-                           **({"distance_km": int(dist)} if dist.isdigit() else {})}}
+                           "max_days_old": int(get("MAX_DAYS_OLD")), "max_pages": int(get("MAX_PAGES"))}}
                  for i, v in enumerate(re.findall(r"TITLE_VARIANT: (.*)", t))]
         return AIMessage(content="", tool_calls=calls)
 
@@ -67,7 +65,7 @@ class RuleBasedLLM:
     def __init__(self, overrides: dict | None = None, tool_override=None):
         self.overrides, self.tool_override, self.calls = overrides or {}, tool_override, []
 
-    def with_structured_output(self, schema):
+    def with_structured_output(self, schema, **_kwargs):
         return _Structured(self, schema)
 
     def bind_tools(self, tools):
@@ -142,8 +140,8 @@ class RuleBasedLLM:
                               insight_texts=[InsightText(fact_key=k, text=v) for k, v in facts])
 
 
-class SyntheticAdzunaClient:
-    """Generates SYNTHETIC postings for tests/demos. Mimics AdzunaClient.search()."""
+class SyntheticJobsClient:
+    """Generates SYNTHETIC postings for tests/demos. Mimics PublicJobsClient.search()."""
 
     def __init__(self, total: int = 120, kind: str = "data", fail: Exception | None = None, inject: bool = True,
                  now: datetime | None = None):
@@ -188,12 +186,15 @@ class SyntheticAdzunaClient:
                 sal = {"salary_min": 28, "salary_max": 34}                 # hourly
             elif i % 13 == 0:
                 sal = {"salary_min": 90000 * cur_scale, "salary_max": 70000 * cur_scale}  # inconsistent
-            raw = {"id": f"syn-{i}", "title": title, "company": {"display_name": f"SyntheticCo {i % 37}"},
-                   "location": {"display_name": where}, "description": desc,
-                   "redirect_url": f"https://example.invalid/synthetic/{i}",
-                   "created": (self.now - timedelta(days=i % 45 if days >= 45 else i % max(days, 1))).isoformat(), **sal}
-            out.append(JobPosting.from_adzuna(raw, country))
+            created = self.now - timedelta(days=i % 45 if days >= 45 else i % max(days, 1))
+            posting = JobPosting(
+                id=f"syn-{i}", title=title, company=f"SyntheticCo {i % 37}", location=where, description=desc,
+                url=f"https://example.invalid/synthetic/{i}", created=created, country_code=country,
+                source_name="Synthetic",
+                injection_flag=self.inject and i == 5,
+                **sal,
+            )
+            out.append(posting)
             if i % 17 == 0:  # near-duplicate under a different id
-                dup = dict(raw, id=f"syn-dup-{i}")
-                out.append(JobPosting.from_adzuna(dup, country))
+                out.append(posting.model_copy(update={"id": f"syn-dup-{i}"}))
         return out

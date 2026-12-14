@@ -34,14 +34,14 @@ class SalaryRecord:
 
 
 def normalize_salary(p: JobPosting) -> SalaryRecord:
-    """status: missing | estimated | inconsistent | unsupported_currency | explicit."""
+    """status: missing | estimated | inconsistent | unsupported | explicit."""
     if p.salary_min is None and p.salary_max is None:
-        return SalaryRecord("missing")
+        return SalaryRecord("unsupported" if p.salary_text else "missing")
     if p.salary_is_predicted:
-        return SalaryRecord("estimated")  # Adzuna model estimate, not employer-disclosed
-    cur = CURRENCY_BY_COUNTRY.get(p.country_code)
-    if cur is None:
-        return SalaryRecord("unsupported_currency")
+        return SalaryRecord("estimated")
+    cur = (p.salary_currency or CURRENCY_BY_COUNTRY.get(p.country_code) or "").upper()
+    if not cur:
+        return SalaryRecord("unsupported")
     lo, hi = p.salary_min, p.salary_max
     if lo is not None and hi is not None and lo > hi:
         return SalaryRecord("inconsistent", cur)
@@ -49,10 +49,19 @@ def normalize_salary(p: JobPosting) -> SalaryRecord:
     if any(v <= 0 for v in vals):
         return SalaryRecord("inconsistent", cur)
     mid = sum(vals) / len(vals)
-    hourly = False
-    if mid < HOURLY_BELOW[cur]:
+    period = (p.salary_period or "").lower()
+    annual_factors = {"annual": 1, "year": 1, "yearly": 1, "monthly": 12, "weekly": 52,
+                      "fortnightly": 26, "hourly": HOURS_PER_YEAR}
+    if period and period not in annual_factors:
+        return SalaryRecord("unsupported", cur)
+    hourly = period == "hourly"
+    if period:
+        mid *= annual_factors[period]
+    elif mid < HOURLY_BELOW.get(cur, 0):
         mid *= HOURS_PER_YEAR
         hourly = True
+    if cur not in PLAUSIBLE_ANNUAL:
+        return SalaryRecord("unsupported", cur)
     lo_b, hi_b = PLAUSIBLE_ANNUAL[cur]
     if not (lo_b <= mid <= hi_b):
         return SalaryRecord("inconsistent", cur)
@@ -76,11 +85,12 @@ def salary_stats(postings: list[JobPosting], preferred_currency: str | None = No
     s = SalaryStats()
     s.n_estimated = sum(r.status == "estimated" for r in recs)
     s.n_missing = sum(r.status == "missing" for r in recs)
+    s.n_unsupported = sum(r.status == "unsupported" for r in recs)
     s.n_inconsistent = sum(r.status == "inconsistent" for r in recs)
     explicit = [r for r in recs if r.status == "explicit"]
     s.n_explicit = len(explicit)
     s.n_hourly_converted = sum(r.hourly_converted for r in explicit)
-    s.disclosure_pct = round(100 * s.n_explicit / len(postings), 1) if postings else 0.0
+    s.disclosure_pct = round(100 * (s.n_explicit + s.n_unsupported) / len(postings), 1) if postings else 0.0
     if not explicit:
         return s
     counts = Counter(r.currency for r in explicit)
@@ -162,12 +172,11 @@ def skill_in_text(skill: str, text: str) -> bool:
 
 # ------------------------------------------------------------------ market statistics
 def compute_market_stats(postings: list[JobPosting], extractions: dict[str, list[str]], *, now: datetime | None = None,
-                         preferred_currency: str | None = None, api_total: int | None = None,
-                         top_skills: int = 15) -> MarketStats:
+                         preferred_currency: str | None = None, top_skills: int = 15) -> MarketStats:
     """extractions: posting_id -> canonical skills (already verified). Skills counted once per unique posting."""
     now = now or datetime.now(timezone.utc)
     by_id = {p.id: p for p in postings}
-    st = MarketStats(n_relevant=len(postings), api_total_matches=api_total)
+    st = MarketStats(n_relevant=len(postings))
     # employers
     emp = Counter()
     display: dict[str, str] = {}

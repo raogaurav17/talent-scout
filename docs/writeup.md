@@ -3,7 +3,7 @@
 **Architecture.** A LangGraph `StateGraph` with a typed `ScoutState` (TypedDict of JSON-friendly dicts). Twelve small nodes;
 the two required decisions are conditional edges: *clear?* (`route_clarity`) and *enough postings?* (`route_after_evidence`,
 which also fans out batches with `Send`). Loops are bounded twice: ≤ 2 clarification rounds, and `retry_count` < 2 for
-broadening, plus a graph `recursion_limit`. Orchestration is separated from I/O (`adzuna.py`) and arithmetic (`analysis.py`,
+broadening, plus a graph `recursion_limit`. Orchestration is separated from I/O (`public_jobs.py`) and arithmetic (`analysis.py`,
 `brief.py`); dependencies are injected via a `Deps` dataclass so the whole graph runs in tests with fakes. Key principle:
 the LLM does language work (extract, judge relevance, phrase), code does every number. Narrative text that contains a
 number absent from the computed facts is discarded; skills must literally appear in the posting.
@@ -14,13 +14,13 @@ graph proceeds with the model's default assumptions, which are written into the 
 the user edit the search plan.
 
 **Failure modes (honest).** (1) Relevance is judged mostly from titles, so look-alike titles slip through and good postings
-with odd titles are dropped. (2) Adzuna snippets are truncated, so skills are under-counted and "most requested" is biased
-toward what appears early in ads. (3) Salary is sparse and self-selected; hourly detection is a threshold heuristic and there
-is no FX conversion. (4) The hiring outlook uses demand-only signals with hand-set thresholds; it is not validated against
-time-to-hire and cannot see supply. (5) Sample size is capped by the target and by Adzuna paging, so volume ≠ market size.
-(6) The LLM may still phrase insights awkwardly; the number guard catches invented figures but not wrong qualitative claims.
-(7) In-memory checkpoints vanish on restart. (8) I could not exercise the live APIs in the build sandbox; tests are mocked
-(real-API tests exist and skip without keys).
+with odd titles are dropped. (2) The Himalayas and Remotive feeds focus on remote roles and have partial location coverage,
+so results do not represent the full local/on-site market. (3) Himalayas structured pay is usable only when its currency
+and pay period are supported; Remotive free-text pay is omitted. (4) The hiring outlook uses demand-only signals with
+hand-set thresholds; it is not validated against time-to-hire and cannot see supply. (5) Sample size is capped by the
+target and by API paging, so volume ≠ market size. (6) The LLM may still phrase insights awkwardly; the number guard
+catches invented figures but not wrong qualitative claims. (7) In-memory checkpoints vanish on restart. (8) Live API tests
+are opt-in via `SCOUT_RUN_REAL_API_TESTS=1`.
 
 **What's next.** Persistent checkpointer + LangGraph Store for user preferences (currency); fetch full job pages where
 terms allow; embeddings-assisted relevance with an eval set; calibrate outlook signals against labelled hiring outcomes;

@@ -31,8 +31,21 @@ def test_salary_missing_estimated_inconsistent_explicit():
 def test_hourly_converted_to_annual_and_unsupported_currency():
     r = normalize_salary(P(cc="us", salary_min=30, salary_max=40))
     assert r.status == "explicit" and r.hourly_converted and r.annual_mid == 35 * 2080
-    assert normalize_salary(P(cc="xx", salary_min=1, salary_max=2)).status == "unsupported_currency"
+    assert normalize_salary(P(cc="xx", salary_min=1, salary_max=2)).status == "unsupported"
     assert normalize_salary(P(cc="us", salary_min=5_000_000, salary_max=6_000_000)).status == "inconsistent"
+
+
+def test_provider_salary_currency_and_period_are_used():
+    monthly = normalize_salary(P(cc="xx", salary_min=9000, salary_max=12000,
+                                 salary_currency="USD", salary_period="monthly"))
+    assert monthly.status == "explicit" and monthly.currency == "USD"
+    assert monthly.annual_mid == 126000
+    unknown_period = normalize_salary(P(cc="us", salary_min=90000, salary_max=100000,
+                                        salary_period="daily"))
+    assert unknown_period.status == "unsupported"
+    assert normalize_salary(P(cc="us", salary_text="$90,000 - $110,000")).status == "unsupported"
+    stats = salary_stats([P(cc="us", salary_text="$90,000 - $110,000")])
+    assert stats.n_unsupported == 1 and stats.n_missing == 0 and stats.disclosure_pct == 100
 
 
 def test_salary_stats_single_currency_and_disclosure():

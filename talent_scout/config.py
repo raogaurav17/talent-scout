@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 def _int(name: str, default: int) -> int:
@@ -18,10 +18,8 @@ def _bool(name: str, default: bool) -> bool:
 
 @dataclass(frozen=True)
 class Settings:
-    adzuna_app_id: str = field(default="", repr=False)
-    adzuna_app_key: str = field(default="", repr=False)
     llm_provider: str = "nvidia"
-    llm_model: str = "nvidia/nemotron-3-ultra"
+    llm_model: str = "nvidia/nemotron-3-ultra-550b-a55b"
     llm_fallback_model: str = ""          # optional second model tried on malformed output
     http_timeout_s: float = 15.0
     http_max_retries: int = 3             # network retries per request
@@ -31,16 +29,14 @@ class Settings:
     max_broaden_retries: int = 2          # hard cap required by the assessment
     max_clarification_rounds: int = 2
     max_tool_calls_per_round: int = 6
-    max_pages_per_call: int = 4
+    max_pages_per_call: int = 2
     require_plan_approval: bool = False   # optional second interrupt
 
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
-            adzuna_app_id=os.getenv("ADZUNA_APP_ID", ""),
-            adzuna_app_key=os.getenv("ADZUNA_APP_KEY", ""),
             llm_provider=os.getenv("LLM_PROVIDER", "nvidia").lower(),
-            llm_model=os.getenv("LLM_MODEL", "nvidia/nemotron-3-ultra"),
+            llm_model=os.getenv("LLM_MODEL", "nvidia/nemotron-3-ultra-550b-a55b"),
             llm_fallback_model=os.getenv("LLM_FALLBACK_MODEL", ""),
             batch_size=_int("SCOUT_BATCH_SIZE", 40),
             min_relevant=_int("SCOUT_MIN_RELEVANT", 15),
