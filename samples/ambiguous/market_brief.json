@@ -1,0 +1,583 @@
+{
+  "request": "Bangalore",
+  "requirements": {
+    "role": "Software Engineer",
+    "location": "Bangalore",
+    "country_code": "in",
+    "seniority": null,
+    "work_arrangement": "any",
+    "currency": null,
+    "notes": "Role clarified as Software Engineer with focus on system design"
+  },
+  "summary": "Analysis of 29 unique postings from 24 employers shows 97% of dated postings are under 7 days old with a median age of 1.5 days. Only 21% of postings disclose salary, with a median of USD 183,700 across 4 postings. Top skills requested include Microservices (18%), Debugging (14%), and C# (11%).",
+  "insights": [
+    {
+      "fact_key": "demand",
+      "text": "29 unique, relevant postings were analyzed from 24 distinct employers.",
+      "confidence": "Medium",
+      "supporting_postings": 29,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "recency",
+      "text": "28 of 29 dated postings (97%) are under 7 days old and all 29 are under 30 days old, with a median age of 1.5 days.",
+      "confidence": "Medium",
+      "supporting_postings": 29,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "employers",
+      "text": "Top hiring employers by posting count are Sherweb (3), Description Ciklum (3), Mercor (2), Proofpoint (1), and Benchmark Construction Technology Corp (1).",
+      "confidence": "Medium",
+      "supporting_postings": 29,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "salary",
+      "text": "Across 4 postings with explicit pay, the median annualized salary is USD 183,700 with the middle 50% ranging from USD 145,500 to USD 211,900.",
+      "confidence": "Low",
+      "supporting_postings": 4,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "pay_transparency",
+      "text": "6 of 29 postings (21%) disclose salary, with 5 having usable explicit pay, 0 with provider-estimated pay, 23 showing none, and 1 with unstructured pay.",
+      "confidence": "Medium",
+      "supporting_postings": 29,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "skills",
+      "text": "Most requested skills across 28 analyzed postings are Microservices (5, 18%), Debugging (4, 14%), C# (3, 11%), Code reviews (3, 11%), Cross-functional development team (3, 11%), and Design patterns (3, 11%).",
+      "confidence": "Medium",
+      "supporting_postings": 28,
+      "evidence_ids": [
+        "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-java-engineer-6087185151",
+        "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-javascript-engineer",
+        "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-net-engineer-4938301758",
+        "himalayas:https://himalayas.app/companies/proofpoint/jobs/backend-golang-developer",
+        "himalayas:https://himalayas.app/companies/vivantify-technology-solutions-india-pvt-ltd/jobs/specialist-software-engineering"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Specialist - Software Engineering",
+    "salary_band": {
+      "currency": "USD",
+      "period": "year",
+      "low_p25": 145500.0,
+      "median": 183700.0,
+      "high_p75": 211900.0,
+      "n_postings": 4
+    },
+    "top_skills": [
+      "Microservices",
+      "Debugging",
+      "C#",
+      "Code reviews",
+      "Cross-functional development team",
+      "Design patterns"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Favourable",
+    "reason": "100% of dated postings are under 30 days old (1/3 demand signals).",
+    "method": "Evidence-limited heuristic on observed posting demand; it does NOT measure candidate supply, talent scarcity or time-to-hire.",
+    "signals": {
+      "relevant_postings": 29,
+      "unique_employers": 24,
+      "share_posted_30d": 1.0,
+      "skills_required_by_majority": 0
+    }
+  },
+  "run_notes": {
+    "clarifications": [
+      {
+        "question": "Which role are you hiring for?",
+        "answer": "(no answer)"
+      },
+      {
+        "question": "What type of role are you looking for in Bangalore? (e.g., Software Engineer, Data Scientist, Product Manager, Sales, Marketing, etc.)",
+        "answer": "Engineer"
+      },
+      {
+        "question": "What type of engineering role? (e.g., Software Engineer, Mechanical Engineer, Civil Engineer, Data Engineer, DevOps Engineer, Electrical Engineer)",
+        "answer": "Software"
+      },
+      {
+        "question": "Any specific tech stack or domain focus? (e.g., Python, Java, AWS, automotive, construction, semiconductors)",
+        "answer": "System design"
+      }
+    ],
+    "postings_retrieved": 45,
+    "postings_after_dedup": 45,
+    "postings_relevant": 29,
+    "postings_analysed": 28,
+    "broaden_retries_used": 0,
+    "assumptions": [],
+    "warnings": [
+      "Himalayas and Remotive cover remote jobs only; location filters indicate candidate eligibility, not local office demand.",
+      "Both feeds cover remote roles only; location matches mean candidate eligibility, not local office demand.",
+      "Batch 0: model returned 28/29 postings; the rest are not counted in skill statistics.",
+      "1 salaried posting(s) in another currency were excluded from salary statistics.",
+      "1 posting(s) had unstructured pay or an unsupported currency/pay period.",
+      "2 apparently hourly salary value(s) were annualised at 2080 hours."
+    ],
+    "limitations": [
+      "Postings are observed employer demand, not candidate supply; the hiring outlook is an evidence-limited heuristic and does not measure talent scarcity or time-to-hire.",
+      "The analysed postings are a capped sample from Himalayas and Remotive, not the total number of jobs in the market.",
+      "Both keyless feeds focus on remote roles; they do not represent the full local or on-site job market.",
+      "The feeds cover only their own listings and do not represent every job board or employer."
+    ],
+    "data_source": "Himalayas and Remotive keyless public job APIs",
+    "synthetic_data": false
+  },
+  "stats": {
+    "n_relevant": 29,
+    "n_analysed": 28,
+    "unique_employers": 24,
+    "recency": {
+      "within_7d": 28,
+      "within_30d": 29,
+      "older": 0,
+      "unknown": 0,
+      "median_age_days": 1.5
+    },
+    "top_employers": [
+      {
+        "name": "Sherweb",
+        "postings": 3
+      },
+      {
+        "name": "Description Ciklum",
+        "postings": 3
+      },
+      {
+        "name": "Mercor",
+        "postings": 2
+      },
+      {
+        "name": "Proofpoint",
+        "postings": 1
+      },
+      {
+        "name": "Benchmark Construction Technology Corp",
+        "postings": 1
+      },
+      {
+        "name": "Velocix Solutions USA Inc.",
+        "postings": 1
+      },
+      {
+        "name": "Vivantify Technology Solutions India Pvt. Ltd.",
+        "postings": 1
+      },
+      {
+        "name": "wex",
+        "postings": 1
+      },
+      {
+        "name": "Enhance Digi Solutions",
+        "postings": 1
+      },
+      {
+        "name": "Clera",
+        "postings": 1
+      }
+    ],
+    "salary": {
+      "currency": "USD",
+      "period": "year",
+      "n_used": 4,
+      "p25": 145500.0,
+      "median": 183700.0,
+      "p75": 211900.0,
+      "n_explicit": 5,
+      "n_estimated": 0,
+      "n_missing": 23,
+      "n_unsupported": 1,
+      "n_inconsistent": 0,
+      "n_other_currency": 1,
+      "n_hourly_converted": 2,
+      "disclosure_pct": 20.7,
+      "spread_ratio": 1.46
+    },
+    "skills": [
+      {
+        "skill": "Microservices",
+        "postings": 5,
+        "pct_of_analysed": 17.9,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-java-engineer-6087185151",
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-javascript-engineer",
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-net-engineer-4938301758",
+          "himalayas:https://himalayas.app/companies/proofpoint/jobs/backend-golang-developer",
+          "himalayas:https://himalayas.app/companies/vivantify-technology-solutions-india-pvt-ltd/jobs/specialist-software-engineering"
+        ]
+      },
+      {
+        "skill": "Debugging",
+        "postings": 4,
+        "pct_of_analysed": 14.3,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/csg/jobs/software-dev-engr-ii",
+          "himalayas:https://himalayas.app/companies/enhance-digi-solutions/jobs/software-developer",
+          "himalayas:https://himalayas.app/companies/velocix-solutions-usa-inc/jobs/software-developers-testers",
+          "himalayas:https://himalayas.app/companies/vivantify-technology-solutions-india-pvt-ltd/jobs/specialist-software-engineering"
+        ]
+      },
+      {
+        "skill": "C#",
+        "postings": 3,
+        "pct_of_analysed": 10.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-net-engineer-4938301758",
+          "himalayas:https://himalayas.app/companies/sherweb/jobs/fullstack-developer-ii-software-c-react",
+          "himalayas:https://himalayas.app/companies/vivantify-technology-solutions-india-pvt-ltd/jobs/specialist-software-engineering"
+        ]
+      },
+      {
+        "skill": "Code reviews",
+        "postings": 3,
+        "pct_of_analysed": 10.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/csg/jobs/software-dev-engr-ii",
+          "himalayas:https://himalayas.app/companies/customertimes/jobs/jr-235713-node-js-developer-middle",
+          "himalayas:https://himalayas.app/companies/indeed-jobs/jobs/software-engineer-ii"
+        ]
+      },
+      {
+        "skill": "Cross-functional development team",
+        "postings": 3,
+        "pct_of_analysed": 10.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-java-engineer-6087185151",
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-javascript-engineer",
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-net-engineer-4938301758"
+        ]
+      },
+      {
+        "skill": "Design patterns",
+        "postings": 3,
+        "pct_of_analysed": 10.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/sherweb/jobs/developer-ii-c2-software-ai",
+          "himalayas:https://himalayas.app/companies/sherweb/jobs/fullstack-developer-ii-software-c-react",
+          "himalayas:https://himalayas.app/companies/sherweb/jobs/senior-developer-software"
+        ]
+      },
+      {
+        "skill": "REST APIs",
+        "postings": 3,
+        "pct_of_analysed": 10.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-javascript-engineer",
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-net-engineer-4938301758",
+          "himalayas:https://himalayas.app/companies/velocix-solutions-usa-inc/jobs/software-developers-testers"
+        ]
+      },
+      {
+        "skill": "SDLC best practices",
+        "postings": 3,
+        "pct_of_analysed": 10.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/sherweb/jobs/developer-ii-c2-software-ai",
+          "himalayas:https://himalayas.app/companies/sherweb/jobs/fullstack-developer-ii-software-c-react",
+          "himalayas:https://himalayas.app/companies/sherweb/jobs/senior-developer-software"
+        ]
+      },
+      {
+        "skill": "Scale",
+        "postings": 3,
+        "pct_of_analysed": 10.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/highlevel/jobs/software-development-engineer-iii-conversations",
+          "himalayas:https://himalayas.app/companies/indeed-jobs/jobs/software-engineer-ii",
+          "himalayas:https://himalayas.app/companies/sprinto/jobs/full-stack-engineer-remote"
+        ]
+      },
+      {
+        "skill": "Testing",
+        "postings": 3,
+        "pct_of_analysed": 10.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/csg/jobs/software-dev-engr-ii",
+          "himalayas:https://himalayas.app/companies/customertimes/jobs/jr-235713-node-js-developer-middle",
+          "himalayas:https://himalayas.app/companies/enhance-digi-solutions/jobs/software-developer"
+        ]
+      },
+      {
+        "skill": "AWS",
+        "postings": 2,
+        "pct_of_analysed": 7.1,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/kong/jobs/software-engineer-2-4298464473",
+          "remotive:2091165"
+        ]
+      },
+      {
+        "skill": "Agentic AI",
+        "postings": 2,
+        "pct_of_analysed": 7.1,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/altimate-ai/jobs/staff-software-engineer-india",
+          "himalayas:https://himalayas.app/companies/nextgen-healthcare/jobs/sr-engineer-ii-enterprise-ai-platform"
+        ]
+      },
+      {
+        "skill": "Angular",
+        "postings": 2,
+        "pct_of_analysed": 7.1,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-javascript-engineer",
+          "himalayas:https://himalayas.app/companies/vivantify-technology-solutions-india-pvt-ltd/jobs/specialist-software-engineering"
+        ]
+      },
+      {
+        "skill": "Authorization",
+        "postings": 2,
+        "pct_of_analysed": 7.1,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/vivantify-technology-solutions-india-pvt-ltd/jobs/specialist-software-engineering",
+          "remotive:2091165"
+        ]
+      },
+      {
+        "skill": "Backend services",
+        "postings": 2,
+        "pct_of_analysed": 7.1,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/customertimes/jobs/jr-235713-node-js-developer-middle",
+          "himalayas:https://himalayas.app/companies/velocix-solutions-usa-inc/jobs/software-developers-testers"
+        ]
+      }
+    ],
+    "title_counts": [
+      [
+        "Backend Golang Developer",
+        1
+      ],
+      [
+        "Junior Software Engineer - Backend and Optimisation",
+        1
+      ],
+      [
+        "Software Developers/Testers",
+        1
+      ],
+      [
+        "C Software Developer - Fully Remote | Upto $130/task Task based",
+        1
+      ],
+      [
+        "Specialist - Software Engineering",
+        1
+      ]
+    ]
+  },
+  "sources": [
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/proofpoint/jobs/backend-golang-developer",
+      "title": "Backend Golang Developer",
+      "company": "Proofpoint",
+      "url": "https://himalayas.app/companies/proofpoint/jobs/backend-golang-developer?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/benchmark-construction-technology-corp/jobs/junior-software-engineer-backend-and-optimisation",
+      "title": "Junior Software Engineer - Backend and Optimisation",
+      "company": "Benchmark Construction Technology Corp",
+      "url": "https://himalayas.app/companies/benchmark-construction-technology-corp/jobs/junior-software-engineer-backend-and-optimisation?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/velocix-solutions-usa-inc/jobs/software-developers-testers",
+      "title": "Software Developers/Testers",
+      "company": "Velocix Solutions USA Inc.",
+      "url": "https://himalayas.app/companies/velocix-solutions-usa-inc/jobs/software-developers-testers?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/mercor/jobs/c-software-developer-fully-remote-upto-130-task-task-based-9086983246",
+      "title": "C Software Developer - Fully Remote | Upto $130/task Task based",
+      "company": "Mercor",
+      "url": "https://himalayas.app/companies/mercor/jobs/c-software-developer-fully-remote-upto-130-task-task-based-9086983246?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/vivantify-technology-solutions-india-pvt-ltd/jobs/specialist-software-engineering",
+      "title": "Specialist - Software Engineering",
+      "company": "Vivantify Technology Solutions India Pvt. Ltd.",
+      "url": "https://himalayas.app/companies/vivantify-technology-solutions-india-pvt-ltd/jobs/specialist-software-engineering?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/wex/jobs/senior-software-engineer-semantic-data-lake",
+      "title": "Senior Software Engineer - Semantic Data Lake",
+      "company": "wex",
+      "url": "https://himalayas.app/companies/wex/jobs/senior-software-engineer-semantic-data-lake?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/sherweb/jobs/senior-developer-software",
+      "title": "Senior Developer, Software",
+      "company": "Sherweb",
+      "url": "https://himalayas.app/companies/sherweb/jobs/senior-developer-software?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/enhance-digi-solutions/jobs/software-developer",
+      "title": "Software Developer",
+      "company": "Enhance Digi Solutions",
+      "url": "https://himalayas.app/companies/enhance-digi-solutions/jobs/software-developer?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/clera/jobs/core-systems-engineer",
+      "title": "Core Systems Engineer",
+      "company": "Clera",
+      "url": "https://himalayas.app/companies/clera/jobs/core-systems-engineer?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/sherweb/jobs/developer-ii-c2-software-ai",
+      "title": "Developer II, C2 Software (AI)",
+      "company": "Sherweb",
+      "url": "https://himalayas.app/companies/sherweb/jobs/developer-ii-c2-software-ai?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/indeed-jobs/jobs/software-engineer-ii",
+      "title": "Software Engineer II",
+      "company": "Indeed",
+      "url": "https://himalayas.app/companies/indeed-jobs/jobs/software-engineer-ii?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-java-engineer-6087185151",
+      "title": "Senior Java Engineer",
+      "company": "Description Ciklum",
+      "url": "https://himalayas.app/companies/description-ciklum/jobs/senior-java-engineer-6087185151?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/sherweb/jobs/fullstack-developer-ii-software-c-react",
+      "title": "Fullstack Developer II, Software (C#/React)",
+      "company": "Sherweb",
+      "url": "https://himalayas.app/companies/sherweb/jobs/fullstack-developer-ii-software-c-react?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/mercor/jobs/go-engineer-codebase-expert-1020904080",
+      "title": "Go Engineer - Codebase Expert",
+      "company": "Mercor",
+      "url": "https://himalayas.app/companies/mercor/jobs/go-engineer-codebase-expert-1020904080?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/customertimes/jobs/jr-235713-node-js-developer-middle",
+      "title": "JR-235713 Node.js Developer Middle",
+      "company": "Customertimes",
+      "url": "https://himalayas.app/companies/customertimes/jobs/jr-235713-node-js-developer-middle?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-net-engineer-4938301758",
+      "title": "Senior .NET Engineer",
+      "company": "Description Ciklum",
+      "url": "https://himalayas.app/companies/description-ciklum/jobs/senior-net-engineer-4938301758?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/mcfadyen-digital/jobs/full-stack-tech-lead-ai-best-practices-remote-6230555112",
+      "title": "Full-Stack Tech Lead \u2013 AI Best Practices - Remote",
+      "company": "McFadyen Digital",
+      "url": "https://himalayas.app/companies/mcfadyen-digital/jobs/full-stack-tech-lead-ai-best-practices-remote-6230555112?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/csg/jobs/software-dev-engr-ii",
+      "title": "Software Dev Engr II",
+      "company": "CSG",
+      "url": "https://himalayas.app/companies/csg/jobs/software-dev-engr-ii?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/nextgen-healthcare/jobs/sr-engineer-ii-enterprise-ai-platform",
+      "title": "Sr Engineer II, Enterprise AI Platform",
+      "company": "NextGen Healthcare",
+      "url": "https://himalayas.app/companies/nextgen-healthcare/jobs/sr-engineer-ii-enterprise-ai-platform?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/mrsool/jobs/software-development-engineer-ii-react-native",
+      "title": "Software Development Engineer - II (React Native)",
+      "company": "Mrsool",
+      "url": "https://himalayas.app/companies/mrsool/jobs/software-development-engineer-ii-react-native?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/hire-hangar/jobs/senior-full-stack-engineer",
+      "title": "Senior Full Stack Engineer",
+      "company": "Hire Hangar",
+      "url": "https://himalayas.app/companies/hire-hangar/jobs/senior-full-stack-engineer?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/description-ciklum/jobs/senior-javascript-engineer",
+      "title": "Senior JavaScript Engineer",
+      "company": "Description Ciklum",
+      "url": "https://himalayas.app/companies/description-ciklum/jobs/senior-javascript-engineer?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/kong/jobs/software-engineer-2-4298464473",
+      "title": "Software Engineer 2",
+      "company": "Kong",
+      "url": "https://himalayas.app/companies/kong/jobs/software-engineer-2-4298464473?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/bjak/jobs/backend-software-engineer-ai-finance-agent-630278728",
+      "title": "Backend Software Engineer - AI Finance Agent",
+      "company": "Bjak",
+      "url": "https://himalayas.app/companies/bjak/jobs/backend-software-engineer-ai-finance-agent-630278728?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/altimate-ai/jobs/staff-software-engineer-india",
+      "title": "Staff Software Engineer - India",
+      "company": "Altimate.ai",
+      "url": "https://himalayas.app/companies/altimate-ai/jobs/staff-software-engineer-india?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/sprinto/jobs/full-stack-engineer-remote",
+      "title": "Full-Stack Engineer - Remote",
+      "company": "Sprinto",
+      "url": "https://himalayas.app/companies/sprinto/jobs/full-stack-engineer-remote?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/highlevel/jobs/software-development-engineer-iii-conversations",
+      "title": "Software Development Engineer III - Conversations",
+      "company": "HighLevel",
+      "url": "https://himalayas.app/companies/highlevel/jobs/software-development-engineer-iii-conversations?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/micro1/jobs/backend-engineer-6781189251",
+      "title": "Backend Engineer",
+      "company": "micro1",
+      "url": "https://himalayas.app/companies/micro1/jobs/backend-engineer-6781189251?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "remotive:2091165",
+      "title": "Full-Stack Developer",
+      "company": "Fluence International, Inc.",
+      "url": "https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165",
+      "source_name": "Remotive"
+    }
+  ]
+}

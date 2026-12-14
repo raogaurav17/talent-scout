@@ -1,0 +1,344 @@
+{
+  "request": "AI Engineer, Bangalore",
+  "requirements": {
+    "role": "AI Engineer",
+    "location": "Bangalore",
+    "country_code": "in",
+    "seniority": null,
+    "work_arrangement": "any",
+    "currency": null,
+    "notes": null
+  },
+  "summary": "Analysis of 6 observed postings from 6 distinct employers in Bangalore shows all postings are under 7 days old with a median age of 1.4 days. The most requested skills each appear in 17% of postings, including AI-enabled plan ingestion pipeline and Agentic AI. Salary bands are unavailable from public feeds.",
+  "insights": [
+    {
+      "fact_key": "demand",
+      "text": "Six observed postings from six distinct employers were analyzed for AI Engineer roles in Bangalore.",
+      "confidence": "Low",
+      "supporting_postings": 6,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "recency",
+      "text": "All six dated postings are under seven days old with a median age of 1.4 days.",
+      "confidence": "Low",
+      "supporting_postings": 6,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "employers",
+      "text": "Top hiring employers each have one posting: Clear Demand, Benchmark Construction Technology Corp, Srijan Technologies, Ensemble Health Partners, and Smart Working.",
+      "confidence": "Low",
+      "supporting_postings": 6,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "salary",
+      "text": "Public feeds provide limited structured salary data with no salary bands available.",
+      "confidence": "Low",
+      "supporting_postings": 6,
+      "evidence_ids": []
+    },
+    {
+      "fact_key": "skills",
+      "text": "The most requested skills each appear in 17% of postings, including AI-enabled plan ingestion pipeline, Agentic AI, Applied AI, AutoGen, Automated Decisioning, and Behavioral Science.",
+      "confidence": "Low",
+      "supporting_postings": 6,
+      "evidence_ids": [
+        "himalayas:https://himalayas.app/companies/benchmark-construction-technology-corp/jobs/junior-lead-ml-engineer-computer-vision"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "AI Engineer",
+    "salary_band": null,
+    "top_skills": [
+      "AI-enabled plan ingestion pipeline",
+      "Agentic AI",
+      "Applied AI",
+      "AutoGen",
+      "Automated Decisioning",
+      "Behavioral Science"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Only 6 relevant postings found, so this default label is low-confidence and not a finding.",
+    "method": "Evidence-limited heuristic on observed posting demand; it does NOT measure candidate supply, talent scarcity or time-to-hire.",
+    "signals": {
+      "relevant_postings": 6,
+      "unique_employers": 6,
+      "share_posted_30d": 1.0,
+      "skills_required_by_majority": 0
+    }
+  },
+  "run_notes": {
+    "clarifications": [],
+    "postings_retrieved": 126,
+    "postings_after_dedup": 42,
+    "postings_relevant": 6,
+    "postings_analysed": 6,
+    "broaden_retries_used": 2,
+    "assumptions": [
+      "Broadening 1/2: date window widened to 90 days; related titles added.",
+      "Broadening 2/2: date window widened to 365 days."
+    ],
+    "warnings": [
+      "Himalayas and Remotive cover remote jobs only; location filters indicate candidate eligibility, not local office demand.",
+      "Both feeds cover remote roles only; location matches mean candidate eligibility, not local office demand.",
+      "Search retries exhausted: only 6 relevant postings (wanted >= 15). Findings are directional."
+    ],
+    "limitations": [
+      "Only 6 relevant postings were found after 2 broadening retries; all findings are directional.",
+      "Postings are observed employer demand, not candidate supply; the hiring outlook is an evidence-limited heuristic and does not measure talent scarcity or time-to-hire.",
+      "The analysed postings are a capped sample from Himalayas and Remotive, not the total number of jobs in the market.",
+      "Both keyless feeds focus on remote roles; they do not represent the full local or on-site job market.",
+      "The feeds cover only their own listings and do not represent every job board or employer."
+    ],
+    "data_source": "Himalayas and Remotive keyless public job APIs",
+    "synthetic_data": false
+  },
+  "stats": {
+    "n_relevant": 6,
+    "n_analysed": 6,
+    "unique_employers": 6,
+    "recency": {
+      "within_7d": 6,
+      "within_30d": 6,
+      "older": 0,
+      "unknown": 0,
+      "median_age_days": 1.4
+    },
+    "top_employers": [
+      {
+        "name": "Clear Demand",
+        "postings": 1
+      },
+      {
+        "name": "Benchmark Construction Technology Corp",
+        "postings": 1
+      },
+      {
+        "name": "Srijan Technologies",
+        "postings": 1
+      },
+      {
+        "name": "Ensemble Health Partners",
+        "postings": 1
+      },
+      {
+        "name": "Smart Working",
+        "postings": 1
+      },
+      {
+        "name": "mDoc",
+        "postings": 1
+      }
+    ],
+    "salary": {
+      "currency": null,
+      "period": "year",
+      "n_used": 0,
+      "p25": null,
+      "median": null,
+      "p75": null,
+      "n_explicit": 0,
+      "n_estimated": 0,
+      "n_missing": 6,
+      "n_unsupported": 0,
+      "n_inconsistent": 0,
+      "n_other_currency": 0,
+      "n_hourly_converted": 0,
+      "disclosure_pct": 0.0,
+      "spread_ratio": null
+    },
+    "skills": [
+      {
+        "skill": "AI-enabled plan ingestion pipeline",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/benchmark-construction-technology-corp/jobs/junior-lead-ml-engineer-computer-vision"
+        ]
+      },
+      {
+        "skill": "Agentic AI",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/srijan-technologies/jobs/ai-engineer"
+        ]
+      },
+      {
+        "skill": "Applied AI",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/smart-working/jobs/senior-ml-engineer-remote-full-time-hr231"
+        ]
+      },
+      {
+        "skill": "AutoGen",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/srijan-technologies/jobs/ai-engineer"
+        ]
+      },
+      {
+        "skill": "Automated Decisioning",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/clear-demand/jobs/machine-learning-engineer-ml-systems"
+        ]
+      },
+      {
+        "skill": "Behavioral Science",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/mdoc/jobs/ml-engineer-edge-on-device-slm"
+        ]
+      },
+      {
+        "skill": "Classification",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/clear-demand/jobs/machine-learning-engineer-ml-systems"
+        ]
+      },
+      {
+        "skill": "CrewAI",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/srijan-technologies/jobs/ai-engineer"
+        ]
+      },
+      {
+        "skill": "Document Understanding",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/benchmark-construction-technology-corp/jobs/junior-lead-ml-engineer-computer-vision"
+        ]
+      },
+      {
+        "skill": "Error Analysis",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/clear-demand/jobs/machine-learning-engineer-ml-systems"
+        ]
+      },
+      {
+        "skill": "Experimentation",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/clear-demand/jobs/machine-learning-engineer-ml-systems"
+        ]
+      },
+      {
+        "skill": "Explainability",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/clear-demand/jobs/machine-learning-engineer-ml-systems"
+        ]
+      },
+      {
+        "skill": "Fine-Tuning",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/srijan-technologies/jobs/ai-engineer"
+        ]
+      },
+      {
+        "skill": "Information Extraction",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/benchmark-construction-technology-corp/jobs/junior-lead-ml-engineer-computer-vision"
+        ]
+      },
+      {
+        "skill": "LangChain",
+        "postings": 1,
+        "pct_of_analysed": 16.7,
+        "posting_ids": [
+          "himalayas:https://himalayas.app/companies/srijan-technologies/jobs/ai-engineer"
+        ]
+      }
+    ],
+    "title_counts": [
+      [
+        "Machine Learning Engineer - ML Systems",
+        1
+      ],
+      [
+        "Junior Lead ML Engineer - Computer Vision",
+        1
+      ],
+      [
+        "AI Engineer",
+        1
+      ],
+      [
+        "Senior AI Engineer",
+        1
+      ],
+      [
+        "Senior ML Engineer (Remote, Full-Time) [HR231]",
+        1
+      ]
+    ]
+  },
+  "sources": [
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/clear-demand/jobs/machine-learning-engineer-ml-systems",
+      "title": "Machine Learning Engineer - ML Systems",
+      "company": "Clear Demand",
+      "url": "https://himalayas.app/companies/clear-demand/jobs/machine-learning-engineer-ml-systems?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/benchmark-construction-technology-corp/jobs/junior-lead-ml-engineer-computer-vision",
+      "title": "Junior Lead ML Engineer - Computer Vision",
+      "company": "Benchmark Construction Technology Corp",
+      "url": "https://himalayas.app/companies/benchmark-construction-technology-corp/jobs/junior-lead-ml-engineer-computer-vision?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/srijan-technologies/jobs/ai-engineer",
+      "title": "AI Engineer",
+      "company": "Srijan Technologies",
+      "url": "https://himalayas.app/companies/srijan-technologies/jobs/ai-engineer?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/ensemble-health-partners/jobs/senior-ai-engineer",
+      "title": "Senior AI Engineer",
+      "company": "Ensemble Health Partners",
+      "url": "https://himalayas.app/companies/ensemble-health-partners/jobs/senior-ai-engineer?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/smart-working/jobs/senior-ml-engineer-remote-full-time-hr231",
+      "title": "Senior ML Engineer (Remote, Full-Time) [HR231]",
+      "company": "Smart Working",
+      "url": "https://himalayas.app/companies/smart-working/jobs/senior-ml-engineer-remote-full-time-hr231?utm_source=api",
+      "source_name": "Himalayas"
+    },
+    {
+      "posting_id": "himalayas:https://himalayas.app/companies/mdoc/jobs/ml-engineer-edge-on-device-slm",
+      "title": "ML Engineer (Edge / On-Device SLM)",
+      "company": "mDoc",
+      "url": "https://himalayas.app/companies/mdoc/jobs/ml-engineer-edge-on-device-slm?utm_source=api",
+      "source_name": "Himalayas"
+    }
+  ]
+}
